@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Breach the Line — Tactical 3-stage Morse stealth infiltration by Order of the Signal." />
+  <title>Breach the Line — Order of the Signal</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Tactical HUD & Stealth Bar */
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stealth-meter {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .stealth-track {
+      flex: 1;
+      max-width: 180px;
+      height: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stealth-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent-green);
+      box-shadow: 0 0 10px rgba(57, 255, 20, 0.4);
+      transition: width 280ms ease, background-color 280ms ease;
+    }
+
+    .stealth-fill.is-caution {
+      background: var(--accent-amber);
+      box-shadow: 0 0 10px rgba(245, 166, 35, 0.4);
+    }
+
+    .stealth-fill.is-critical {
+      background: var(--accent-red);
+      box-shadow: 0 0 10px rgba(255, 77, 79, 0.45);
+    }
+
+    /* Sector Map Timeline */
+    .sector-track {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .sector-node {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.6rem;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+
+    .sector-node.is-active {
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+      background: rgba(245, 166, 35, 0.08);
+    }
+
+    .sector-node.is-cleared {
+      border-color: rgba(57, 255, 20, 0.4);
+      color: var(--accent-green);
+      background: var(--accent-green-dim);
+    }
+
+    /* Tactical Briefing & Cipher Pocket Reference */
+    .briefing-box {
+      background: var(--bg-input);
+      border-left: 3px solid var(--accent-amber);
+      padding: 0.95rem 1.1rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 1.2rem;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .intercept-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+
+    .pocket-cipher-toggle {
+      margin-top: 1.15rem;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 1rem;
+    }
+
+    .pocket-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+    }
+
+    .pocket-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 0.35rem 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-secondary);
+    }
+
+    .pocket-item strong {
+      color: var(--accent-amber);
+    }
+
+    /* Tactical Choice Cards */
+    .tactical-choices {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .choice-btn {
+      width: 100%;
+      min-height: 58px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: var(--transition);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .choice-btn:hover:not(:disabled),
+    .choice-btn:focus-visible:not(:disabled) {
+      border-color: var(--border-active);
+      background: #212a36;
+    }
+
+    .choice-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .choice-code {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-amber);
+      font-size: 0.9rem;
+    }
+
+    .choice-desc {
+      font-size: 0.92rem;
+      color: var(--text-primary);
+    }
+
+    /* Passkey Input Form (Stage 3) */
+    .passkey-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    @media (min-width: 540px) {
+      .passkey-form {
+        flex-direction: row;
+      }
+      .passkey-form .terminal-input {
+        flex: 1;
+      }
+    }
+
+    /* Operative Dossier Debrief */
+    .dossier-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-active);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      margin: 1.25rem 0;
+      font-family: var(--font-mono);
+    }
+
+    .dossier-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+    }
+
+    .dossier-row:last-child {
+      border-bottom: none;
+    }
+
+    .hidden-view {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Order of the Signal Home">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" stroke="#f5a623" stroke-width="2" />
+          <circle cx="13" cy="20" r="2.75" fill="#f5a623" />
+          <rect x="19" y="17.5" width="11" height="5" rx="2.5" fill="#f5a623" />
+        </svg>
+        <span>Order of the Signal</span>
+      </a>
+
+      <a href="index.html" class="back-link">&larr; Hub</a>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <!-- Tactical HUD -->
+      <div class="hud-bar">
+        <div class="stealth-meter">
+          <span class="mono" style="font-size: 0.78rem; color: var(--text-secondary);">COVER:</span>
+          <div class="stealth-track" aria-label="Stealth Cover Integrity">
+            <div id="stealth-fill" class="stealth-fill"></div>
+          </div>
+          <span id="stealth-value" class="mono" style="font-size: 0.82rem; font-weight: 700; color: var(--accent-green);">100%</span>
+        </div>
+
+        <div class="mono" style="font-size: 0.78rem; color: var(--text-secondary);">
+          OP: <span style="color: var(--accent-amber);">NIGHTFALL</span>
+        </div>
+      </div>
+
+      <!-- 3-Stage Sector Indicator -->
+      <div class="sector-track" aria-label="Infiltration Sectors">
+        <div id="sector-0" class="sector-node is-active">01 // OUTER PERIMETER</div>
+        <div id="sector-1" class="sector-node">02 // GUARD FREQUENCY</div>
+        <div id="sector-2" class="sector-node">03 // EXTRACTION GATE</div>
+      </div>
+
+      <!-- ================================================================
+           ACTIVE MISSION STAGE VIEW
+           ================================================================ -->
+      <section id="mission-panel" class="panel" aria-labelledby="stage-title">
+        <div class="panel-header">
+          <span id="stage-code">SECTOR 01 // INTERCEPT</span>
+          <div class="signal-lamp-wrap">
+            <span>SCANNER</span>
+            <span id="breach-lamp" class="signal-lamp" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <h1 id="stage-title" style="font-size: clamp(1.55rem, 4vw, 2.2rem);">Outer Perimeter</h1>
+
+        <div id="stage-briefing" class="briefing-box"></div>
+
+        <!-- Intercepted Morse Transmission -->
+        <div id="stage-morse" class="morse-readout" aria-live="polite"></div>
+
+        <div class="intercept-controls">
+          <button type="button" id="replay-intercept-btn" class="btn btn-secondary">
+            &#9654; Re-Intercept Pulse
+          </button>
+          <button type="button" id="toggle-cipher-btn" class="btn btn-ghost">
+            Field Cipher Sheet
+          </button>
+        </div>
+
+        <!-- Collapsible Field Cipher Reference -->
+        <div id="pocket-cipher" class="pocket-cipher-toggle hidden-view">
+          <div class="mono" style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 0.4rem;">
+            TACTICAL FIELD REFERENCE (A–Z)
+          </div>
+          <div id="pocket-grid" class="pocket-grid"></div>
+        </div>
+
+        <!-- Stage 1 & 2: Tactical Action Choices -->
+        <div id="choices-container" class="tactical-choices"></div>
+
+        <!-- Stage 3: Extraction Passkey Input -->
+        <form id="passkey-form" class="passkey-form hidden-view" autocomplete="off">
+          <input
+            type="text"
+            id="passkey-input"
+            class="terminal-input"
+            placeholder="ENTER DECODED OVERRIDE KEY..."
+            maxlength="12"
+            aria-label="Extraction Gate Override Key"
+          />
+          <button type="submit" class="btn btn-primary">Transmit Override</button>
+        </form>
+
+        <div id="breach-feedback" class="feedback-banner" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- ================================================================
+           MISSION DEBRIEF / COMPROMISED VIEW
+           ================================================================ -->
+      <section id="debrief-panel" class="panel hidden-view" aria-labelledby="debrief-title">
+        <div class="panel-header">
+          <span id="debrief-header-tag">MISSION DEBRIEF // OPERATION NIGHTFALL</span>
+          <span id="debrief-status" class="mono" style="color: var(--accent-green);">EXTRACTED</span>
+        </div>
+
+        <div id="debrief-eyebrow" class="eyebrow">FIELD PROMOTION UNLOCKED</div>
+        <h1 id="debrief-title" style="font-size: clamp(1.65rem, 4vw, 2.35rem);">
+          Perimeter Breached. Zero Trace.
+        </h1>
+        <p id="debrief-summary" style="color: var(--text-secondary);">
+          You read the enemy's patrol gaps straight off the wire and slipped through the extraction gate before sweeps resumed.
+        </p>
+
+        <div class="dossier-card">
+          <div class="dossier-row">
+            <span style="color: var(--text-muted);">DESIGNATION</span>
+            <span style="color: var(--accent-amber); font-weight: 700;">FIELD OPERATIVE (TIER II)</span>
+          </div>
+          <div class="dossier-row">
+            <span style="color: var(--text-muted);">COVER INTEGRITY</span>
+            <span id="dossier-cover" style="color: var(--accent-green);">100%</span>
+          </div>
+          <div class="dossier-row">
+            <span style="color: var(--text-muted);">INTERCEPTS CRACKED</span>
+            <span id="dossier-intercepts">3 / 3</span>
+          </div>
+          <div class="dossier-row">
+            <span style="color: var(--text-muted);">NEXT ASSIGNMENT</span>
+            <span>60-SEC SIGNAL SPRINT</span>
+          </div>
+        </div>
+
+        <div class="hero-actions" style="margin-top: 0;">
+          <a id="debrief-next-btn" href="demo-sprint.html" class="btn btn-primary">Next: Signal Sprint &rarr;</a>
+          <button type="button" id="restart-mission-btn" class="btn btn-secondary">Restart Infiltration</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <span class="mono" style="color: var(--text-secondary);">SIMULATION 02</span> &mdash; Breach the Line
+      </div>
+      <nav class="footer-links">
+        <a href="index.html">Return to Hub</a>
+        <a href="demo-two-rooms.html">01: Two Rooms</a>
+        <a href="demo-sprint.html">03: Signal Sprint</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="js/morse.js"></script>
+  <script>
+    (function () {
+      const { MAP, transceiver } = window.MorseEngine;
+
+      const STAGES = [
+        {
+          code: 'SECTOR 01 // OUTER PERIMETER',
+          title: 'Outer Perimeter',
+          briefing:
+            'You are crouched behind the north transformer station. A sentry tower flashes a directional status burst across the yard. Decode the sector bearing to find the blind spot.',
+          signalWord: 'WEST',
+          type: 'choice',
+          choices: [
+            {
+              word: 'EAST',
+              desc: 'Cut through the eastern floodlight corridor.',
+              penaltyMsg: 'Spotlight sweep! The tower signaled WEST, not EAST. Cover compromised (-35%).'
+            },
+            {
+              word: 'WEST',
+              desc: 'Slip beneath the unguarded western drainage gate.',
+              successMsg: 'Confirmed: WEST. You slide under the western wire unseen.'
+            },
+            {
+              word: 'WAIT',
+              desc: 'Hold position in the ditch until the next shift.',
+              penaltyMsg: 'K9 patrol sweeps the ditch! The burst read WEST. Cover compromised (-35%).'
+            }
+          ]
+        },
+        {
+          code: 'SECTOR 02 // GUARD FREQUENCY',
+          title: 'Guard Frequency',
+          briefing:
+            'Inside the relay corridor, your pocket receiver picks up a guard commander ordering a sweep on a specific sub-level. Decode the target zone so you can move the opposite way.',
+          signalWord: 'NORTH',
+          type: 'choice',
+          choices: [
+            {
+              word: 'NORTH',
+              desc: 'Evade south—guards are sweeping the NORTH wing.',
+              successMsg: 'Sharp ear: NORTH. You duck into the southern stairwell as boots thunder overhead.'
+            },
+            {
+              word: 'SOUTH',
+              desc: 'Evade north—guards are sweeping the SOUTH wing.',
+              penaltyMsg: 'Walking straight into a squad! The wire read NORTH. Cover compromised (-35%).'
+            },
+            {
+              word: 'ROOF',
+              desc: 'Ascend the ladder—guards are clearing the ROOF.',
+              penaltyMsg: 'False read. The transmission warned of a NORTH sweep. Cover compromised (-35%).'
+            }
+          ]
+        },
+        {
+          code: 'SECTOR 03 // EXTRACTION GATE',
+          title: 'Extraction Gate',
+          briefing:
+            'Final barrier. The magnetic bulkhead demands today’s rotating 5-letter acoustic counter-sign. Listen closely to the gate challenge and key in the exact English word.',
+          signalWord: 'GHOST',
+          type: 'input'
+        }
+      ];
+
+      let stageIndex = 0;
+      let stealthCover = 100;
+
+      // DOM elements
+      const stealthFillEl = document.getElementById('stealth-fill');
+      const stealthValueEl = document.getElementById('stealth-value');
+      const missionPanel = document.getElementById('mission-panel');
+      const debriefPanel = document.getElementById('debrief-panel');
+
+      const stageCodeEl = document.getElementById('stage-code');
+      const stageTitleEl = document.getElementById('stage-title');
+      const stageBriefingEl = document.getElementById('stage-briefing');
+      const stageMorseEl = document.getElementById('stage-morse');
+      const breachLamp = document.getElementById('breach-lamp');
+      const replayInterceptBtn = document.getElementById('replay-intercept-btn');
+      const toggleCipherBtn = document.getElementById('toggle-cipher-btn');
+      const pocketCipherEl = document.getElementById('pocket-cipher');
+      const pocketGridEl = document.getElementById('pocket-grid');
+
+      const choicesContainer = document.getElementById('choices-container');
+      const passkeyForm = document.getElementById('passkey-form');
+      const passkeyInput = document.getElementById('passkey-input');
+      const breachFeedbackEl = document.getElementById('breach-feedback');
+
+      const restartMissionBtn = document.getElementById('restart-mission-btn');
+
+      // Populate A-Z Pocket Cipher Sheet
+      function buildPocketCipher() {
+        pocketGridEl.innerHTML = '';
+        Object.keys(MAP)
+          .filter((k) => /^[A-Z]$/.test(k))
+          .forEach((letter) => {
+            const pretty = MAP[letter].replace(/\./g, '•').replace(/-/g, '—');
+            const item = document.createElement('div');
+            item.className = 'pocket-item';
+            item.innerHTML = `<strong>${letter}</strong><span>${pretty}</span>`;
+            pocketGridEl.appendChild(item);
+          });
+      }
+
+      function updateStealthHUD() {
+        const clamped = Math.max(0, stealthCover);
+        stealthFillEl.style.width = `${clamped}%`;
+        stealthValueEl.textContent = `${clamped}%`;
+
+        stealthFillEl.classList.remove('is-caution', 'is-critical');
+        if (clamped > 65) {
+          stealthValueEl.style.color = 'var(--accent-green)';
+        } else if (clamped > 30) {
+          stealthFillEl.classList.add('is-caution');
+          stealthValueEl.style.color = 'var(--accent-amber)';
+        } else {
+          stealthFillEl.classList.add('is-critical');
+          stealthValueEl.style.color = 'var(--accent-red)';
+        }
+      }
+
+      function updateSectorNodes() {
+        for (let i = 0; i < STAGES.length; i++) {
+          const node = document.getElementById(`sector-${i}`);
+          node.className = 'sector-node';
+          if (i < stageIndex) node.classList.add('is-cleared');
+          else if (i === stageIndex) node.classList.add('is-active');
+        }
+      }
+
+      function playCurrentSignal() {
+        const word = STAGES[stageIndex].signalWord;
+        replayInterceptBtn.disabled = true;
+        replayInterceptBtn.textContent = 'Intercepting...';
+        transceiver.transmit(word, {
+          unitMs: 85,
+          lampEl: breachLamp,
+          onComplete: () => {
+            replayInterceptBtn.disabled = false;
+            replayInterceptBtn.innerHTML = '&#9654; Re-Intercept Pulse';
+          }
+        });
+      }
+
+      function applyCoverDamage(message) {
+        stealthCover = Math.max(0, stealthCover - 35);
+        updateStealthHUD();
+        transceiver.playErrorBuzz();
+
+        if (stealthCover <= 0) {
+          showDebrief(false);
+          return true;
+        }
+
+        breachFeedbackEl.className = 'feedback-banner is-visible is-error';
+        breachFeedbackEl.textContent = message;
+        return false;
+      }
+
+      function advanceStage() {
+        transceiver.playSuccessChime();
+        if (stageIndex < STAGES.length - 1) {
+          setTimeout(() => loadStage(stageIndex + 1), 1250);
+        } else {
+          document.getElementById(`sector-${stageIndex}`).className = 'sector-node is-cleared';
+          setTimeout(() => showDebrief(true), 1100);
+        }
+      }
+
+      function loadStage(index) {
+        stageIndex = index;
+        const stage = STAGES[index];
+
+        updateSectorNodes();
+        stageCodeEl.textContent = stage.code;
+        stageTitleEl.textContent = stage.title;
+        stageBriefingEl.textContent = stage.briefing;
+        stageMorseEl.textContent = transceiver.textToPrettyMorse(stage.signalWord);
+
+        breachFeedbackEl.className = 'feedback-banner';
+        breachFeedbackEl.textContent = '';
+
+        if (stage.type === 'choice') {
+          choicesContainer.classList.remove('hidden-view');
+          passkeyForm.classList.add('hidden-view');
+          choicesContainer.innerHTML = '';
+
+          stage.choices.forEach((choice) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'choice-btn';
+            btn.innerHTML = `
+              <span class="choice-desc">${choice.desc}</span>
+              <span class="choice-code">[${choice.word}]</span>
+            `;
+
+            btn.addEventListener('click', () => {
+              if (choice.word === stage.signalWord) {
+                choicesContainer.querySelectorAll('button').forEach((b) => (b.disabled = true));
+                breachFeedbackEl.className = 'feedback-banner is-visible is-success';
+                breachFeedbackEl.textContent = choice.successMsg;
+                advanceStage();
+              } else {
+                btn.disabled = true;
+                applyCoverDamage(choice.penaltyMsg);
+              }
+            });
+
+            choicesContainer.appendChild(btn);
+          });
+        } else {
+          choicesContainer.classList.add('hidden-view');
+          passkeyForm.classList.remove('hidden-view');
+          passkeyInput.value = '';
+          passkeyInput.disabled = false;
+        }
+      }
+
+      function showDebrief(success) {
+        transceiver.stop();
+        missionPanel.classList.add('hidden-view');
+        debriefPanel.classList.remove('hidden-view');
+
+        const statusEl = document.getElementById('debrief-status');
+        const eyebrowEl = document.getElementById('debrief-eyebrow');
+        const titleEl = document.getElementById('debrief-title');
+        const summaryEl = document.getElementById('debrief-summary');
+        const coverEl = document.getElementById('dossier-cover');
+        const interceptsEl = document.getElementById('dossier-intercepts');
+
+        if (success) {
+          statusEl.textContent = 'EXTRACTED';
+          statusEl.style.color = 'var(--accent-green)';
+          eyebrowEl.textContent = 'FIELD PROMOTION UNLOCKED';
+          titleEl.textContent = 'Perimeter Breached. Zero Trace.';
+          summaryEl.textContent =
+            'You read the patrol gaps straight off the wire and slipped through the extraction gate before sweeps resumed.';
+          coverEl.textContent = `${stealthCover}%`;
+          coverEl.style.color = 'var(--accent-green)';
+          interceptsEl.textContent = '3 / 3';
+        } else {
+          statusEl.textContent = 'COVER BLOWN';
+          statusEl.style.color = 'var(--accent-red)';
+          eyebrowEl.textContent = 'ALARM TRIGGERED // EXTRACTION ABORTED';
+          titleEl.textContent = 'Frequency Compromised.';
+          summaryEl.textContent =
+            'Too many misread bursts gave away your position on the perimeter. Use the Field Cipher Sheet and re-infiltrate.';
+          coverEl.textContent = '0%';
+          coverEl.style.color = 'var(--accent-red)';
+          interceptsEl.textContent = `${stageIndex} / 3`;
+        }
+      }
+
+      // Event Listeners
+      replayInterceptBtn.addEventListener('click', playCurrentSignal);
+
+      toggleCipherBtn.addEventListener('click', () => {
+        const isHidden = pocketCipherEl.classList.toggle('hidden-view');
+        toggleCipherBtn.textContent = isHidden ? 'Field Cipher Sheet' : 'Hide Cipher Sheet';
+      });
+
+      passkeyForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const stage = STAGES[stageIndex];
+        const guess = passkeyInput.value.trim().toUpperCase();
+        if (!guess) return;
+
+        if (guess === stage.signalWord) {
+          passkeyInput.disabled = true;
+          breachFeedbackEl.className = 'feedback-banner is-visible is-success';
+          breachFeedbackEl.innerHTML = `OVERRIDE ACCEPTED: <strong>${stage.signalWord}</strong>. Bulkhead unsealed!`;
+          advanceStage();
+        } else {
+          passkeyInput.value = '';
+          applyCoverDamage(
+            `INVALID COUNTER-SIGN ("${guess}"). Gate klaxon sounding—cover compromised (-35%)!`
+          );
+        }
+      });
+
+      restartMissionBtn.addEventListener('click', () => {
+        stealthCover = 100;
+        updateStealthHUD();
+        debriefPanel.classList.add('hidden-view');
+        missionPanel.classList.remove('hidden-view');
+        loadStage(0);
+      });
+
+      // Boot
+      buildPocketCipher();
+      updateStealthHUD();
+      loadStage(0);
+    })();
+  </script>
+</body>
+</html>

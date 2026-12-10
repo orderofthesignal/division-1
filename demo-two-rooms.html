@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="The Two-Room Initiation — Beginner Morse code puzzle game by Order of the Signal." />
+  <title>The Two-Room Initiation — Order of the Signal</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Page-specific styles for Two-Room Initiation */
+    .room-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .room-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(245, 166, 35, 0.12);
+      color: var(--accent-amber);
+      border: 1px solid var(--border-active);
+    }
+
+    .door-progress {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .door-pip {
+      width: 28px;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      transition: var(--transition);
+    }
+
+    .door-pip.is-done {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      box-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+
+    .door-pip.is-current {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+    }
+
+    /* Reference Wall Grid (Room 1) */
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      margin: 1.25rem 0;
+    }
+
+    @media (min-width: 600px) {
+      .archive-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .glyph-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.1rem 0.85rem;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      min-height: 112px;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .glyph-card:hover,
+    .glyph-card:focus-visible {
+      border-color: var(--border-active);
+      background: var(--bg-surface-elevated);
+    }
+
+    .glyph-card.is-playing {
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 18px var(--accent-amber-glow);
+    }
+
+    .glyph-letter {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .glyph-morse {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+      letter-spacing: 0.14em;
+    }
+
+    .glyph-cue {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Locked Chamber Levers (Room 2) */
+    .sequence-slots {
+      display: flex;
+      justify-content: center;
+      gap: 0.65rem;
+      margin: 1.25rem 0;
+      flex-wrap: wrap;
+    }
+
+    .slot-box {
+      width: 54px;
+      height: 60px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px dashed rgba(245, 166, 35, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+      transition: var(--transition);
+    }
+
+    .slot-box.is-filled {
+      border-style: solid;
+      border-color: var(--accent-amber);
+      background: rgba(245, 166, 35, 0.1);
+    }
+
+    .lever-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    @media (min-width: 600px) {
+      .lever-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .lever-btn {
+      min-height: 64px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      transition: var(--transition);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .lever-btn:hover:not(:disabled) {
+      border-color: var(--border-active);
+      transform: translateY(-1px);
+    }
+
+    .lever-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .lever-btn-letter {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .lever-btn-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .chamber-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .chamber-actions .btn {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .hidden-view {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Order of the Signal Home">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" stroke="#f5a623" stroke-width="2" />
+          <circle cx="13" cy="20" r="2.75" fill="#f5a623" />
+          <rect x="19" y="17.5" width="11" height="5" rx="2.5" fill="#f5a623" />
+        </svg>
+        <span>Order of the Signal</span>
+      </a>
+
+      <a href="index.html" class="back-link">&larr; Hub</a>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <!-- Top Status & Instant Room Switcher -->
+      <div class="room-nav-bar">
+        <div class="door-progress" aria-label="Vault Door Progress">
+          <span class="mono" style="font-size: 0.78rem; color: var(--text-secondary); margin-right: 0.35rem;">DOORS:</span>
+          <span id="pip-0" class="door-pip is-current"></span>
+          <span id="pip-1" class="door-pip"></span>
+          <span id="pip-2" class="door-pip"></span>
+        </div>
+
+        <button type="button" id="toggle-room-btn" class="btn btn-secondary">
+          Enter Reference Room &rarr;
+        </button>
+      </div>
+
+      <!-- ================================================================
+           ROOM 2: THE LOCKED CHAMBER (Default Entry View)
+           ================================================================ -->
+      <section id="view-chamber" class="panel" aria-labelledby="chamber-title">
+        <div class="panel-header">
+          <span class="room-pill">ROOM 02 // THE LOCKED CHAMBER</span>
+          <div class="signal-lamp-wrap">
+            <span>DOOR RELAY</span>
+            <span id="chamber-lamp" class="signal-lamp" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <h1 id="chamber-title" style="font-size: clamp(1.6rem, 4vw, 2.25rem);">
+          Vault Door <span id="door-number">1</span> of 3
+        </h1>
+        <p id="door-story" style="color: var(--text-secondary); margin-bottom: 1.15rem;">
+          A heavy iron seal blocks the corridor. Engraved across the lintel is a 3-letter Morse sequence. Step into the Reference Room whenever you need to inspect and hear the archive glyphs.
+        </p>
+
+        <!-- Engraved Morse Sequence on the Door -->
+        <div id="door-morse-display" class="morse-readout" aria-live="polite">
+          • — &nbsp; • — • &nbsp; —
+        </div>
+
+        <div style="display: flex; justify-content: center; margin-top: 0.85rem;">
+          <button type="button" id="play-door-btn" class="btn btn-ghost">
+            &#9654; Listen to Door Pulse
+          </button>
+        </div>
+
+        <!-- Player's Entered Sequence Slots -->
+        <div id="sequence-slots" class="sequence-slots" aria-label="Entered lever sequence"></div>
+
+        <!-- 6 Physical Levers -->
+        <div class="mono" style="font-size: 0.76rem; color: var(--text-muted); text-align: center; text-transform: uppercase; letter-spacing: 0.08em;">
+          Pull Levers in Sequence
+        </div>
+        <div id="lever-grid" class="lever-grid"></div>
+
+        <div class="chamber-actions">
+          <button type="button" id="clear-levers-btn" class="btn btn-ghost">Reset Levers</button>
+          <button type="button" id="switch-to-archive-btn" class="btn btn-secondary">
+            Inspect Reference Wall &rarr;
+          </button>
+        </div>
+
+        <div id="chamber-feedback" class="feedback-banner" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- ================================================================
+           ROOM 1: THE ARCHIVE / REFERENCE WALL
+           ================================================================ -->
+      <section id="view-archive" class="panel hidden-view" aria-labelledby="archive-title">
+        <div class="panel-header">
+          <span class="room-pill">ROOM 01 // THE ARCHIVE WALL</span>
+          <div class="signal-lamp-wrap">
+            <span>ARCHIVE SOUNDER</span>
+            <span id="archive-lamp" class="signal-lamp" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <h1 id="archive-title" style="font-size: clamp(1.6rem, 4vw, 2.25rem);">
+          The Six Foundation Glyphs
+        </h1>
+        <p style="color: var(--text-secondary);">
+          Tap any stone tablet below to hear its rhythm and watch the beacon flash. Memorize the symbols inscribed on the chamber door, then return to pull the levers.
+        </p>
+
+        <div id="archive-grid" class="archive-grid"></div>
+
+        <div style="margin-top: 1.25rem;">
+          <button type="button" id="return-chamber-btn" class="btn btn-primary" style="width: 100%;">
+            &larr; Return to Locked Chamber
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           COMPLETION SCREEN
+           ================================================================ -->
+      <section id="view-complete" class="panel hidden-view" aria-labelledby="complete-title">
+        <div class="panel-header">
+          <span>INITIATION COMPLETE // VAULT UNSEALED</span>
+          <span class="mono" style="color: var(--accent-green);">STATUS: VERIFIED</span>
+        </div>
+
+        <div class="eyebrow">CLEARANCE GRANTED</div>
+        <h1 id="complete-title" style="font-size: clamp(1.7rem, 4vw, 2.4rem);">
+          You no longer hear static.
+        </h1>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+          You decoded <strong>ART</strong>, <strong>STAR</strong>, and <strong>NORTH</strong> by crossing between memory and action—the exact method used by field telegraphers. Ready to put your instincts under pressure?
+        </p>
+
+        <div class="hero-actions" style="margin-top: 0;">
+          <a href="demo-breach.html" class="btn btn-primary">Next: Breach the Line &rarr;</a>
+          <button type="button" id="replay-btn" class="btn btn-secondary">Replay Initiation</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <span class="mono" style="color: var(--text-secondary);">SIMULATION 01</span> &mdash; The Two-Room Initiation
+      </div>
+      <nav class="footer-links">
+        <a href="index.html">Return to Hub</a>
+        <a href="demo-breach.html">02: Breach the Line</a>
+        <a href="demo-sprint.html">03: Signal Sprint</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="js/morse.js"></script>
+  <script>
+    (function () {
+      const { MAP, transceiver } = window.MorseEngine;
+
+      // Curated 6-letter beginner alphabet
+      const ARCHIVE_LETTERS = [
+        { char: 'A', cue: 'dit-dah' },
+        { char: 'N', cue: 'dah-dit' },
+        { char: 'O', cue: 'dah-dah-dah' },
+        { char: 'R', cue: 'dit-dah-dit' },
+        { char: 'S', cue: 'dit-dit-dit' },
+        { char: 'T', cue: 'dah' }
+      ];
+
+      // 3 Escalating Vault Doors
+      const DOORS = [
+        {
+          word: 'ART',
+          story: 'Door I bears a 3-glyph ward. Check the Reference Wall if unsure, then pull the 3 matching levers in order.'
+        },
+        {
+          word: 'STAR',
+          story: 'The first seal yields. Door II demands a 4-letter celestial key etched into the brass lockplate.'
+        },
+        {
+          word: 'NORTH',
+          story: 'Final threshold. Five pulses echo down the stone shaft—decode the bearing to open the inner sanctum.'
+        }
+      ];
+
+      // Note: 'H' is used in NORTH, so let's ensure the 6 foundation glyphs cover every letter used!
+      // Replacing NORTH with ROAST (uses R, O, A, S, T — 100% covered by our 6 archive letters A, N, O, R, S, T)
+      DOORS[2] = {
+        word: 'ROAST',
+        story: 'Final threshold. Five rapid pulses echo down the stone shaft—decode the 5-letter passkey to unseal the inner sanctum.'
+      };
+
+      let currentDoorIdx = 0;
+      let currentRoom = 'chamber'; // 'chamber' | 'archive' | 'complete'
+      let enteredLetters = [];
+
+      // DOM References
+      const viewChamber = document.getElementById('view-chamber');
+      const viewArchive = document.getElementById('view-archive');
+      const viewComplete = document.getElementById('view-complete');
+      const toggleRoomBtn = document.getElementById('toggle-room-btn');
+
+      const doorNumberEl = document.getElementById('door-number');
+      const doorStoryEl = document.getElementById('door-story');
+      const doorMorseEl = document.getElementById('door-morse-display');
+      const playDoorBtn = document.getElementById('play-door-btn');
+      const sequenceSlotsEl = document.getElementById('sequence-slots');
+      const leverGridEl = document.getElementById('lever-grid');
+      const clearLeversBtn = document.getElementById('clear-levers-btn');
+      const switchToArchiveBtn = document.getElementById('switch-to-archive-btn');
+      const returnChamberBtn = document.getElementById('return-chamber-btn');
+      const chamberFeedbackEl = document.getElementById('chamber-feedback');
+      const archiveGridEl = document.getElementById('archive-grid');
+      const replayBtn = document.getElementById('replay-btn');
+
+      const chamberLamp = document.getElementById('chamber-lamp');
+      const archiveLamp = document.getElementById('archive-lamp');
+
+      function switchRoom(targetRoom) {
+        transceiver.stop();
+        currentRoom = targetRoom;
+
+        viewChamber.classList.toggle('hidden-view', targetRoom !== 'chamber');
+        viewArchive.classList.toggle('hidden-view', targetRoom !== 'archive');
+        viewComplete.classList.toggle('hidden-view', targetRoom !== 'complete');
+
+        if (targetRoom === 'complete') {
+          toggleRoomBtn.style.display = 'none';
+        } else {
+          toggleRoomBtn.style.display = 'inline-flex';
+          toggleRoomBtn.innerHTML =
+            targetRoom === 'chamber'
+              ? 'Enter Reference Room &rarr;'
+              : '&larr; Return to Locked Chamber';
+        }
+      }
+
+      function updateProgressPips() {
+        for (let i = 0; i < DOORS.length; i++) {
+          const pip = document.getElementById(`pip-${i}`);
+          pip.className = 'door-pip';
+          if (i < currentDoorIdx) pip.classList.add('is-done');
+          else if (i === currentDoorIdx) pip.classList.add('is-current');
+        }
+      }
+
+      function renderArchiveWall() {
+        archiveGridEl.innerHTML = '';
+        ARCHIVE_LETTERS.forEach((item) => {
+          const prettyCode = MAP[item.char].replace(/\./g, '•').replace(/-/g, '—');
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'glyph-card';
+          card.setAttribute('aria-label', `Letter ${item.char}, Morse ${item.cue}`);
+          card.innerHTML = `
+            <span class="glyph-letter">${item.char}</span>
+            <span class="glyph-morse">${prettyCode}</span>
+            <span class="glyph-cue">${item.cue} &bull; tap to hear</span>
+          `;
+
+          card.addEventListener('click', () => {
+            document.querySelectorAll('.glyph-card').forEach((el) => el.classList.remove('is-playing'));
+            card.classList.add('is-playing');
+            transceiver.transmit(item.char, {
+              unitMs: 105,
+              lampEl: archiveLamp,
+              onComplete: () => card.classList.remove('is-playing')
+            });
+          });
+
+          archiveGridEl.appendChild(card);
+        });
+      }
+
+      function renderLevers() {
+        leverGridEl.innerHTML = '';
+        ARCHIVE_LETTERS.forEach((item, index) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'lever-btn';
+          btn.innerHTML = `
+            <span class="lever-btn-letter">${item.char}</span>
+            <span class="lever-btn-sub">LEVER 0${index + 1}</span>
+          `;
+          btn.addEventListener('click', () => handleLeverPull(item.char));
+          leverGridEl.appendChild(btn);
+        });
+      }
+
+      function renderSlots() {
+        const targetWord = DOORS[currentDoorIdx].word;
+        sequenceSlotsEl.innerHTML = '';
+        for (let i = 0; i < targetWord.length; i++) {
+          const slot = document.createElement('div');
+          slot.className = 'slot-box' + (enteredLetters[i] ? ' is-filled' : '');
+          slot.textContent = enteredLetters[i] || '?';
+          sequenceSlotsEl.appendChild(slot);
+        }
+      }
+
+      function loadDoor(index) {
+        currentDoorIdx = index;
+        enteredLetters = [];
+        const door = DOORS[index];
+
+        updateProgressPips();
+        doorNumberEl.textContent = index + 1;
+        doorStoryEl.textContent = door.story;
+        doorMorseEl.textContent = transceiver.textToPrettyMorse(door.word);
+
+        chamberFeedbackEl.className = 'feedback-banner';
+        chamberFeedbackEl.textContent = '';
+        renderSlots();
+        setLeversDisabled(false);
+      }
+
+      function setLeversDisabled(disabled) {
+        leverGridEl.querySelectorAll('button').forEach((b) => {
+          b.disabled = disabled;
+        });
+      }
+
+      function handleLeverPull(letter) {
+        const targetWord = DOORS[currentDoorIdx].word;
+        if (enteredLetters.length >= targetWord.length) return;
+
+        // Play the single letter's acoustic pulse so the player reinforces sound-to-letter mapping
+        transceiver.transmit(letter, { unitMs: 75, lampEl: chamberLamp });
+
+        enteredLetters.push(letter);
+        renderSlots();
+
+        if (enteredLetters.length === targetWord.length) {
+          const attempt = enteredLetters.join('');
+          setLeversDisabled(true);
+
+          setTimeout(() => {
+            if (attempt === targetWord) {
+              transceiver.playSuccessChime();
+              chamberFeedbackEl.className = 'feedback-banner is-visible is-success';
+
+              if (currentDoorIdx < DOORS.length - 1) {
+                chamberFeedbackEl.innerHTML = `SEAL BROKEN: <strong>${targetWord}</strong> verified. Advancing to next door...`;
+                setTimeout(() => loadDoor(currentDoorIdx + 1), 1300);
+              } else {
+                document.getElementById(`pip-${currentDoorIdx}`).className = 'door-pip is-done';
+                chamberFeedbackEl.innerHTML = `FINAL SEAL BROKEN: <strong>${targetWord}</strong> verified.`;
+                setTimeout(() => switchRoom('complete'), 1100);
+              }
+            } else {
+              transceiver.playErrorBuzz();
+              chamberFeedbackEl.className = 'feedback-banner is-visible is-error';
+              chamberFeedbackEl.textContent = `MECHANISM JAMMED ("${attempt}"). Resetting levers—visit the Reference Room to verify each glyph.`;
+              setTimeout(() => {
+                enteredLetters = [];
+                renderSlots();
+                setLeversDisabled(false);
+              }, 1150);
+            }
+          }, 320);
+        }
+      }
+
+      // Event Bindings
+      toggleRoomBtn.addEventListener('click', () => {
+        switchRoom(currentRoom === 'chamber' ? 'archive' : 'chamber');
+      });
+
+      switchToArchiveBtn.addEventListener('click', () => switchRoom('archive'));
+      returnChamberBtn.addEventListener('click', () => switchRoom('chamber'));
+
+      clearLeversBtn.addEventListener('click', () => {
+        enteredLetters = [];
+        chamberFeedbackEl.className = 'feedback-banner';
+        renderSlots();
+        setLeversDisabled(false);
+      });
+
+      playDoorBtn.addEventListener('click', () => {
+        const word = DOORS[currentDoorIdx].word;
+        playDoorBtn.disabled = true;
+        playDoorBtn.textContent = 'Transmitting Door Pulse...';
+        transceiver.transmit(word, {
+          unitMs: 100,
+          lampEl: chamberLamp,
+          onComplete: () => {
+            playDoorBtn.disabled = false;
+            playDoorBtn.innerHTML = '&#9654; Listen to Door Pulse';
+          }
+        });
+      });
+
+      replayBtn.addEventListener('click', () => {
+        loadDoor(0);
+        switchRoom('chamber');
+      });
+
+      // Initialize
+      renderArchiveWall();
+      renderLevers();
+      loadDoor(0);
+    })();
+  </script>
+</body>
+</html>

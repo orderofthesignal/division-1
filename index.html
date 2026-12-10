@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Order of the Signal — Learn to hear, decode, and master Morse code through tactical field simulations." />
+  <title>Order of the Signal — Division I: Morse Code</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body id="top">
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Order of the Signal Home">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" stroke="#f5a623" stroke-width="2" />
+          <circle cx="13" cy="20" r="2.75" fill="#f5a623" />
+          <rect x="19" y="17.5" width="11" height="5" rx="2.5" fill="#f5a623" />
+        </svg>
+        <span>Order of the Signal</span>
+      </a>
+
+      <div class="nav-status" aria-label="Frequency Status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>FREQ 620Hz // OPEN</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <svg class="hero-emblem" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="32" cy="32" r="29" stroke="#f5a623" stroke-width="2.5" />
+          <circle cx="32" cy="32" r="23" stroke="rgba(245, 166, 35, 0.25)" stroke-width="1" stroke-dasharray="3 3" />
+          <circle cx="20" cy="32" r="4.2" fill="#f5a623" />
+          <rect x="30" y="28.2" width="17" height="7.6" rx="3.8" fill="#f5a623" />
+        </svg>
+
+        <div class="eyebrow">DIVISION I // INITIATE RECRUITMENT</div>
+        <h1>Most hear noise.<br />The Order hears the signal.</h1>
+        <p class="lead">
+          Forget dry flashcards and dusty radio manuals. Train your ears and instincts to crack real Morse transmissions inside three live tactical simulations.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#simulations" class="btn btn-primary">Enter Field Simulations</a>
+          <a href="#first-transmission" class="btn btn-secondary">Crack Intercept #00</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Interactive Micro-Teaser -->
+    <section id="first-transmission" class="section">
+      <div class="container">
+        <div class="panel">
+          <div class="panel-header">
+            <span>INTERCEPT #00 // LIVE FREQUENCY</span>
+            <div class="signal-lamp-wrap">
+              <span>BEACON</span>
+              <span id="teaser-lamp" class="signal-lamp" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <h2>Decode Your First Transmission</h2>
+          <p style="color: var(--text-secondary); margin-bottom: 1.1rem;">
+            Tap <strong>Transmit Signal</strong> to hear and see the pulse, use the intercepted key below, and enter the hidden 6-letter word.
+          </p>
+
+          <div class="morse-readout" aria-label="Morse sequence for LISTEN">
+            • — • • &nbsp; • • &nbsp; • • • &nbsp; — &nbsp; • &nbsp; — •
+          </div>
+
+          <div class="teaser-hint" aria-label="Partial Cipher Key">
+            <span class="cipher-chip"><strong>L</strong> = • — • •</span>
+            <span class="cipher-chip"><strong>I</strong> = • •</span>
+            <span class="cipher-chip"><strong>S</strong> = • • •</span>
+            <span class="cipher-chip"><strong>T</strong> = —</span>
+            <span class="cipher-chip"><strong>E</strong> = •</span>
+            <span class="cipher-chip"><strong>N</strong> = — •</span>
+          </div>
+
+          <form id="teaser-form" class="teaser-controls" autocomplete="off">
+            <button type="button" id="teaser-play-btn" class="btn btn-secondary">
+              &#9654; Transmit Signal
+            </button>
+            <input
+              type="text"
+              id="teaser-input"
+              class="terminal-input"
+              placeholder="ENTER 6-LETTER WORD..."
+              maxlength="12"
+              aria-label="Decoded word"
+            />
+            <button type="submit" class="btn btn-primary">Verify</button>
+          </form>
+
+          <div id="teaser-feedback" class="feedback-banner" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. The 3 Playable Demos -->
+    <section id="simulations" class="section">
+      <div class="container">
+        <div class="eyebrow">FIELD PROTOCOLS // CHOOSE YOUR ENTRY</div>
+        <h2>Three Ways to Master the Pulse</h2>
+        <p class="lead">
+          Zero prior Morse experience required. Start in the beginner chamber or test your reflexes against the clock.
+        </p>
+
+        <div class="demo-grid">
+          <!-- Demo 1 -->
+          <article class="demo-card">
+            <div>
+              <span class="demo-badge">01 // BEGINNER FRIENDLY</span>
+              <h3>The Two-Room Initiation</h3>
+              <p>
+                Cross freely between the Archive Wall and the Locked Chamber. Study 6 essential letters by sound and light, then pull the right levers to unseal three vault doors.
+              </p>
+            </div>
+            <a href="demo-two-rooms.html" class="btn btn-primary">Enter Two Rooms &rarr;</a>
+          </article>
+
+          <!-- Demo 2 -->
+          <article class="demo-card">
+            <div>
+              <span class="demo-badge">02 // TACTICAL STEALTH</span>
+              <h3>Breach the Line</h3>
+              <p>
+                Slip behind perimeter defenses in a 3-stage infiltration. Intercept live guard frequencies, decode the gap in patrol patterns, and extract without blowing your cover.
+              </p>
+            </div>
+            <a href="demo-breach.html" class="btn btn-primary">Start Infiltration &rarr;</a>
+          </article>
+
+          <!-- Demo 3 -->
+          <article class="demo-card">
+            <div>
+              <span class="demo-badge">03 // 60-SEC RANK TRIAL</span>
+              <h3>Signal Sprint</h3>
+              <p>
+                Sixty seconds on the clock. Decode incoming bursts under pressure, build your streak, claim your official Order Rank, and generate a shareable operative dossier.
+              </p>
+            </div>
+            <a href="demo-sprint.html" class="btn btn-primary">Launch Sprint &rarr;</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Join the Order (Waitlist / Dispatch Box) -->
+    <section id="dispatch" class="section">
+      <div class="container">
+        <div class="panel">
+          <div class="panel-header">
+            <span>ENCRYPTED DISPATCH // LISTSERV</span>
+            <span class="mono">CLEARANCE: LEVEL 1</span>
+          </div>
+          <h2>Get classified transmissions &amp; early mission drops</h2>
+          <p style="color: var(--text-secondary);">
+            Division II (Acoustic &amp; Field Ciphers) is currently in closed testing. Leave an address to receive weekly micro-puzzles and new chapter alerts. Zero spam.
+          </p>
+
+          <form id="dispatch-form" class="dispatch-form">
+            <input
+              type="email"
+              id="dispatch-email"
+              class="terminal-input"
+              placeholder="initiate@domain.com"
+              required
+              aria-label="Email address for classified transmissions"
+            />
+            <button type="submit" class="btn btn-primary">Request Clearance</button>
+          </form>
+
+          <div id="dispatch-feedback" class="feedback-banner" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. Minimalist Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <span class="mono" style="color: var(--text-secondary);">ORDER OF THE SIGNAL</span> &mdash; Division I: Morse Code
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="#top">&uarr; Top</a>
+        <a href="#simulations">Simulations</a>
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="js/morse.js"></script>
+  <script>
+    (function () {
+      const transceiver = window.MorseEngine.transceiver;
+      const teaserLamp = document.getElementById('teaser-lamp');
+      const playBtn = document.getElementById('teaser-play-btn');
+      const teaserForm = document.getElementById('teaser-form');
+      const teaserInput = document.getElementById('teaser-input');
+      const teaserFeedback = document.getElementById('teaser-feedback');
+
+      transceiver.registerLamp(teaserLamp);
+
+      playBtn.addEventListener('click', () => {
+        playBtn.textContent = 'Transmitting...';
+        playBtn.disabled = true;
+        transceiver.transmit('LISTEN', {
+          unitMs: 95,
+          lampEl: teaserLamp,
+          onComplete: () => {
+            playBtn.innerHTML = '&#9654; Transmit Again';
+            playBtn.disabled = false;
+          }
+        });
+      });
+
+      teaserForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const guess = teaserInput.value.trim().toUpperCase();
+        teaserFeedback.classList.add('is-visible');
+
+        if (guess === 'LISTEN') {
+          transceiver.playSuccessChime();
+          teaserFeedback.className = 'feedback-banner is-visible is-success';
+          teaserFeedback.innerHTML =
+            'SIGNAL CONFIRMED: <strong>"LISTEN"</strong>. Your ears are tuned, Initiate. Choose any simulation below to begin.';
+        } else {
+          transceiver.playErrorBuzz();
+          teaserFeedback.className = 'feedback-banner is-visible is-error';
+          teaserFeedback.textContent =
+            'INTERCEPT MISMATCH. Match each dot-dash group against the 6-letter key above and try again.';
+        }
+      });
+
+      // Waitlist placeholder handler (ready for Formspree / Buttondown fetch hook)
+      const dispatchForm = document.getElementById('dispatch-form');
+      const dispatchEmail = document.getElementById('dispatch-email');
+      const dispatchFeedback = document.getElementById('dispatch-feedback');
+
+      dispatchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = dispatchEmail.value.trim();
+        if (!email) return;
+
+        dispatchFeedback.className = 'feedback-banner is-visible is-success';
+        dispatchFeedback.textContent =
+          `FREQUENCY LOCKED: ${email} added to the Order dispatch roster. Watch your inbox for Transmission #01.`;
+        dispatchEmail.value = '';
+      });
+    })();
+  </script>
+</body>
+</html>

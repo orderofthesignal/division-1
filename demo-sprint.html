@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Signal Sprint — 60-second Morse code speed, accuracy, and Order Rank challenge." />
+  <title>Signal Sprint — Order of the Signal</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Sprint Telemetry Bar */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .telemetry-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.65rem;
+      text-align: center;
+    }
+
+    .telemetry-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .telemetry-val {
+      font-family: var(--font-mono);
+      font-size: clamp(1.2rem, 3.8vw, 1.55rem);
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .telemetry-val.is-urgent {
+      color: var(--accent-red);
+    }
+
+    /* Large Optical Beacon for Sprint */
+    .sprint-beacon-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.5rem 1rem;
+      margin: 1rem 0;
+      gap: 0.85rem;
+    }
+
+    .sprint-lamp {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #1c222b;
+      border: 2px solid #35404f;
+      transition: background-color 40ms linear, box-shadow 40ms linear, border-color 40ms linear;
+    }
+
+    .sprint-lamp.is-lit {
+      background: var(--accent-amber);
+      border-color: #fff0cc;
+      box-shadow:
+        0 0 18px var(--accent-amber),
+        0 0 42px rgba(245, 166, 35, 0.75);
+    }
+
+    .sprint-morse-hint {
+      font-family: var(--font-mono);
+      font-size: clamp(1.2rem, 4vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent-amber);
+      min-height: 2.2rem;
+      text-align: center;
+    }
+
+    .sprint-morse-hint.is-masked {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      letter-spacing: 0.06em;
+    }
+
+    .sprint-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .sprint-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 540px) {
+      .sprint-form {
+        flex-direction: row;
+      }
+      .sprint-form .terminal-input {
+        flex: 1;
+      }
+    }
+
+    /* Official Digital Order Certificate */
+    .certificate-card {
+      position: relative;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(245, 166, 35, 0.12), transparent 55%),
+        var(--bg-input);
+      border: 1.5px solid var(--accent-amber);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      margin: 1.35rem 0;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .cert-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .cert-rank-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.65rem;
+      border-radius: 4px;
+      background: rgba(245, 166, 35, 0.16);
+      color: var(--accent-amber);
+      border: 1px solid var(--border-active);
+    }
+
+    .cert-rank-title {
+      font-size: clamp(1.45rem, 4vw, 1.95rem);
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 0.35rem 0 0.25rem;
+    }
+
+    .cert-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-top: 1.1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+    }
+
+    @media (min-width: 560px) {
+      .cert-stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .cert-stat-item span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .cert-stat-item strong {
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .cert-footer-code {
+      margin-top: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-amber);
+      letter-spacing: 0.12em;
+      text-align: center;
+    }
+
+    .hidden-view {
+      display: none;
+    }
+
+    @media print {
+      .site-header,
+      .site-footer,
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #0b0e11 !important;
+        color: #eef2f6 !important;
+      }
+      .certificate-card {
+        border: 2px solid #f5a623 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Order of the Signal Home">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" stroke="#f5a623" stroke-width="2" />
+          <circle cx="13" cy="20" r="2.75" fill="#f5a623" />
+          <rect x="19" y="17.5" width="11" height="5" rx="2.5" fill="#f5a623" />
+        </svg>
+        <span>Order of the Signal</span>
+      </a>
+
+      <a href="index.html" class="back-link">&larr; Hub</a>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <!-- Live Telemetry HUD -->
+      <div class="telemetry-grid">
+        <div class="telemetry-box">
+          <div class="telemetry-label">CLOCK</div>
+          <div id="hud-timer" class="telemetry-val">60s</div>
+        </div>
+        <div class="telemetry-box">
+          <div class="telemetry-label">SCORE</div>
+          <div id="hud-score" class="telemetry-val" style="color: var(--accent-amber);">0</div>
+        </div>
+        <div class="telemetry-box">
+          <div class="telemetry-label">BEST</div>
+          <div id="hud-best" class="telemetry-val">0</div>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           1. PRE-SPRINT BRIEFING VIEW
+           ================================================================ -->
+      <section id="sprint-intro" class="panel" aria-labelledby="intro-title">
+        <div class="panel-header">
+          <span>TRIAL 03 // RANK EVALUATION</span>
+          <span class="mono">DURATION: 60 SEC</span>
+        </div>
+
+        <div class="eyebrow">SPEED &amp; ACCURACY TEST</div>
+        <h1 id="intro-title" style="font-size: clamp(1.65rem, 4vw, 2.3rem);">Signal Sprint</h1>
+        <p style="color: var(--text-secondary); margin-bottom: 1.25rem;">
+          You have 60 seconds to decode as many incoming Morse letters and tactical callsigns as possible. Keep your streak alive for bonus points, and use the visual dot-dash display if you're still warming up.
+        </p>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; background: var(--bg-input); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin-bottom: 1.4rem;">
+          <div>
+            <div style="font-weight: 700; font-size: 0.95rem;">Visual Dot-Dash Transcript</div>
+            <div style="font-size: 0.82rem; color: var(--text-secondary);">
+              Recommended ON for beginners; turn OFF for pure ear-only bonus (+50 pts/hit).
+            </div>
+          </div>
+          <button type="button" id="intro-hint-toggle" class="btn btn-secondary" aria-pressed="true">
+            Hints: ON
+          </button>
+        </div>
+
+        <button type="button" id="start-sprint-btn" class="btn btn-primary" style="width: 100%;">
+          &#9654; Start 60-Second Sprint
+        </button>
+      </section>
+
+      <!-- ================================================================
+           2. ACTIVE SPRINT ARENA
+           ================================================================ -->
+      <section id="sprint-arena" class="panel hidden-view" aria-live="polite">
+        <div class="panel-header">
+          <span id="streak-badge">STREAK: 0x</span>
+          <span id="difficulty-badge" class="mono" style="color: var(--accent-amber);">TIER 1 // SINGLE GLYPHS</span>
+        </div>
+
+        <div class="sprint-beacon-stage">
+          <div id="sprint-lamp" class="sprint-lamp" aria-hidden="true"></div>
+          <div id="sprint-morse-display" class="sprint-morse-hint">• —</div>
+        </div>
+
+        <div class="sprint-controls-row">
+          <button type="button" id="sprint-replay-btn" class="btn btn-secondary">
+            &#9654; Replay Signal
+          </button>
+          <button type="button" id="arena-hint-toggle" class="btn btn-ghost">
+            Hide Dots/Dashes
+          </button>
+          <button type="button" id="skip-signal-btn" class="btn btn-ghost">
+            Skip (-15)
+          </button>
+        </div>
+
+        <form id="sprint-form" class="sprint-form" autocomplete="off">
+          <input
+            type="text"
+            id="sprint-input"
+            class="terminal-input"
+            placeholder="TYPE LETTER OR WORD..."
+            maxlength="10"
+            autocapitalize="characters"
+            spellcheck="false"
+            aria-label="Decoded Morse transmission"
+          />
+          <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
+
+        <div id="sprint-feedback" class="feedback-banner" role="status"></div>
+      </section>
+
+      <!-- ================================================================
+           3. RESULTS & DIGITAL ORDER CERTIFICATE
+           ================================================================ -->
+      <section id="sprint-results" class="panel hidden-view" aria-labelledby="results-title">
+        <div class="panel-header">
+          <span>TRANSMISSION LOG SEALED</span>
+          <span id="new-record-tag" class="mono" style="color: var(--accent-green); display: none;">NEW PERSONAL BEST!</span>
+        </div>
+
+        <h1 id="results-title" style="font-size: clamp(1.6rem, 4vw, 2.2rem);">Sprint Complete</h1>
+        <p style="color: var(--text-secondary);">
+          Your acoustic response speed and accuracy have been evaluated by Division I.
+        </p>
+
+        <!-- Official Digital Certificate Preview Card -->
+        <div class="certificate-card" id="certificate-card">
+          <div class="cert-top">
+            <div>
+              <span class="cert-rank-badge">OFFICIAL ORDER DOSSIER</span>
+              <div id="cert-rank-title" class="cert-rank-title">Signal Operative</div>
+              <div id="cert-rank-desc" style="font-size: 0.86rem; color: var(--text-secondary);">
+                Verified acoustic &amp; visual Morse field proficiency.
+              </div>
+            </div>
+
+            <svg width="48" height="48" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="20" cy="20" r="18" stroke="#f5a623" stroke-width="2" />
+              <circle cx="13" cy="20" r="2.75" fill="#f5a623" />
+              <rect x="19" y="17.5" width="11" height="5" rx="2.5" fill="#f5a623" />
+            </svg>
+          </div>
+
+          <div class="cert-stats-grid">
+            <div class="cert-stat-item">
+              <span>Final Score</span>
+              <strong id="cert-score" style="color: var(--accent-amber);">0</strong>
+            </div>
+            <div class="cert-stat-item">
+              <span>Est. Speed</span>
+              <strong id="cert-wpm">0 WPM</strong>
+            </div>
+            <div class="cert-stat-item">
+              <span>Accuracy</span>
+              <strong id="cert-accuracy">100%</strong>
+            </div>
+            <div class="cert-stat-item">
+              <span>Best Streak</span>
+              <strong id="cert-streak">0x</strong>
+            </div>
+          </div>
+
+          <div id="cert-morse-signature" class="cert-footer-code">
+            • — • &nbsp; • — &nbsp; — • &nbsp; — • —
+          </div>
+        </div>
+
+        <!-- Share & Replay Actions -->
+        <div class="hero-actions no-print" style="margin-top: 0;">
+          <button type="button" id="copy-share-btn" class="btn btn-primary">
+            Copy Shareable Result
+          </button>
+          <button type="button" id="print-cert-btn" class="btn btn-secondary">
+            Print / Save Certificate
+          </button>
+          <button type="button" id="retry-sprint-btn" class="btn btn-ghost">
+            Run Again
+          </button>
+        </div>
+
+        <div id="share-feedback" class="feedback-banner no-print" role="status"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <span class="mono" style="color: var(--text-secondary);">SIMULATION 03</span> &mdash; Signal Sprint
+      </div>
+      <nav class="footer-links">
+        <a href="index.html">Return to Hub</a>
+        <a href="demo-two-rooms.html">01: Two Rooms</a>
+        <a href="demo-breach.html">02: Breach the Line</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="js/morse.js"></script>
+  <script>
+    (function () {
+      const { transceiver } = window.MorseEngine;
+      const STORAGE_KEY = 'ots_signal_sprint_best_v1';
+
+      // Curated progression pools: starts with unmistakable single letters, scales into crisp callsigns
+      const POOL_EASY = ['E', 'T', 'A', 'N', 'I', 'M', 'S', 'O', 'R', 'K'];
+      const POOL_MEDIUM = ['AT', 'NO', 'SO', 'IN', 'GO', 'ON', 'UP', 'ART', 'NET', 'AIR'];
+      const POOL_HARD = ['CODE', 'WAVE', 'ECHO', 'ZERO', 'NODE', 'VOID', 'LOCK', 'PING'];
+
+      let showVisualHints = true;
+      let timeLeft = 60;
+      let timerInterval = null;
+      let isRunning = false;
+
+      let score = 0;
+      let streak = 0;
+      let maxStreak = 0;
+      let solvedCount = 0;
+      let totalAttempts = 0;
+      let charsDecoded = 0;
+      let currentTarget = '';
+      let lastTarget = '';
+
+      // DOM elements
+      const hudTimerEl = document.getElementById('hud-timer');
+      const hudScoreEl = document.getElementById('hud-score');
+      const hudBestEl = document.getElementById('hud-best');
+
+      const sprintIntro = document.getElementById('sprint-intro');
+      const sprintArena = document.getElementById('sprint-arena');
+      const sprintResults = document.getElementById('sprint-results');
+
+      const introHintToggle = document.getElementById('intro-hint-toggle');
+      const arenaHintToggle = document.getElementById('arena-hint-toggle');
+      const startSprintBtn = document.getElementById('start-sprint-btn');
+
+      const streakBadgeEl = document.getElementById('streak-badge');
+      const difficultyBadgeEl = document.getElementById('difficulty-badge');
+      const sprintLamp = document.getElementById('sprint-lamp');
+      const sprintMorseDisplay = document.getElementById('sprint-morse-display');
+      const sprintReplayBtn = document.getElementById('sprint-replay-btn');
+      const skipSignalBtn = document.getElementById('skip-signal-btn');
+      const sprintForm = document.getElementById('sprint-form');
+      const sprintInput = document.getElementById('sprint-input');
+      const sprintFeedback = document.getElementById('sprint-feedback');
+
+      const copyShareBtn = document.getElementById('copy-share-btn');
+      const printCertBtn = document.getElementById('print-cert-btn');
+      const retrySprintBtn = document.getElementById('retry-sprint-btn');
+      const shareFeedback = document.getElementById('share-feedback');
+
+      function getSavedBest() {
+        try {
+          return parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      function saveBest(val) {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(val));
+        } catch (_) {}
+      }
+
+      function syncHintToggles() {
+        introHintToggle.textContent = showVisualHints ? 'Hints: ON' : 'Hints: OFF (+Bonus)';
+        introHintToggle.setAttribute('aria-pressed', String(showVisualHints));
+        arenaHintToggle.textContent = showVisualHints ? 'Hide Dots/Dashes' : 'Show Dots/Dashes';
+        renderCurrentPromptVisual();
+      }
+
+      function renderCurrentPromptVisual() {
+        if (!currentTarget) return;
+        if (showVisualHints) {
+          sprintMorseDisplay.classList.remove('is-masked');
+          sprintMorseDisplay.textContent = transceiver.textToPrettyMorse(currentTarget);
+        } else {
+          sprintMorseDisplay.classList.add('is-masked');
+          sprintMorseDisplay.textContent = `[ AUDIO-ONLY TRANSMISSION // ${currentTarget.length} CHAR${currentTarget.length > 1 ? 'S' : ''} ]`;
+        }
+      }
+
+      function pickNextTarget() {
+        let pool = POOL_EASY;
+        let tierLabel = 'TIER 1 // SINGLE GLYPHS';
+
+        if (solvedCount >= 10) {
+          pool = POOL_HARD;
+          tierLabel = 'TIER 3 // FIELD CALLSIGNS';
+        } else if (solvedCount >= 4) {
+          pool = POOL_MEDIUM;
+          tierLabel = 'TIER 2 // SHORT BURSTS';
+        }
+
+        difficultyBadgeEl.textContent = tierLabel;
+
+        let candidate = pool[Math.floor(Math.random() * pool.length)];
+        if (candidate === lastTarget && pool.length > 1) {
+          candidate = pool[(pool.indexOf(candidate) + 1) % pool.length];
+        }
+        lastTarget = candidate;
+        currentTarget = candidate;
+
+        renderCurrentPromptVisual();
+        playTargetPulse();
+      }
+
+      function playTargetPulse() {
+        if (!isRunning || !currentTarget) return;
+        transceiver.transmit(currentTarget, {
+          unitMs: 75,
+          lampEl: sprintLamp
+        });
+      }
+
+      function updateTelemetry() {
+        hudTimerEl.textContent = `${timeLeft}s`;
+        hudTimerEl.classList.toggle('is-urgent', timeLeft <= 10);
+        hudScoreEl.textContent = score;
+        streakBadgeEl.textContent = `STREAK: ${streak}x`;
+      }
+
+      function evaluateRank(finalScore) {
+        if (finalScore >= 950) {
+          return {
+            title: 'Cipher Master',
+            desc: 'Elite wireless fluency. You read high-speed pulses like spoken English.'
+          };
+        }
+        if (finalScore >= 550) {
+          return {
+            title: 'Signal Operative',
+            desc: 'Field-ready decoder capable of intercepting live tactical callsigns under pressure.'
+          };
+        }
+        if (finalScore >= 220) {
+          return {
+            title: 'Initiate',
+            desc: 'Your ears are separating signal from static. Keep building rhythm recognition.'
+          };
+        }
+        return {
+          title: 'Listener',
+          desc: 'First contact established on the frequency. Run another sprint to sharpen your speed.'
+        };
+      }
+
+      function startSprint() {
+        timeLeft = 60;
+        score = 0;
+        streak = 0;
+        maxStreak = 0;
+        solvedCount = 0;
+        totalAttempts = 0;
+        charsDecoded = 0;
+        isRunning = true;
+
+        sprintIntro.classList.add('hidden-view');
+        sprintResults.classList.add('hidden-view');
+        sprintArena.classList.remove('hidden-view');
+        sprintFeedback.className = 'feedback-banner';
+        sprintInput.value = '';
+
+        updateTelemetry();
+        pickNextTarget();
+        sprintInput.focus();
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          timeLeft -= 1;
+          updateTelemetry();
+          if (timeLeft <= 0) {
+            finishSprint();
+          }
+        }, 1000);
+      }
+
+      function finishSprint() {
+        isRunning = false;
+        clearInterval(timerInterval);
+        transceiver.stop();
+
+        sprintArena.classList.add('hidden-view');
+        sprintResults.classList.remove('hidden-view');
+
+        const prevBest = getSavedBest();
+        const isNewBest = score > prevBest && score > 0;
+        if (isNewBest) {
+          saveBest(score);
+          hudBestEl.textContent = score;
+        }
+
+        document.getElementById('new-record-tag').style.display = isNewBest ? 'inline' : 'none';
+
+        // Standard Morse PARIS metric: 5 characters = 1 word over 1 minute
+        const estimatedWpm = Math.max(1, Math.round(charsDecoded / 5));
+        const accuracy = totalAttempts > 0 ? Math.round((solvedCount / totalAttempts) * 100) : 100;
+        const rank = evaluateRank(score);
+
+        document.getElementById('cert-rank-title').textContent = rank.title;
+        document.getElementById('cert-rank-desc').textContent = rank.desc;
+        document.getElementById('cert-score').textContent = score;
+        document.getElementById('cert-wpm').textContent = `${estimatedWpm} WPM`;
+        document.getElementById('cert-accuracy').textContent = `${accuracy}%`;
+        document.getElementById('cert-streak').textContent = `${maxStreak}x`;
+        document.getElementById('cert-morse-signature').textContent = transceiver.textToPrettyMorse(rank.title);
+
+        shareFeedback.className = 'feedback-banner';
+      }
+
+      // Toggle Hints
+      introHintToggle.addEventListener('click', () => {
+        showVisualHints = !showVisualHints;
+        syncHintToggles();
+      });
+
+      arenaHintToggle.addEventListener('click', () => {
+        showVisualHints = !showVisualHints;
+        syncHintToggles();
+      });
+
+      startSprintBtn.addEventListener('click', startSprint);
+      retrySprintBtn.addEventListener('click', startSprint);
+      sprintReplayBtn.addEventListener('click', playTargetPulse);
+
+      skipSignalBtn.addEventListener('click', () => {
+        if (!isRunning) return;
+        totalAttempts += 1;
+        streak = 0;
+        score = Math.max(0, score - 15);
+        transceiver.playErrorBuzz();
+        sprintFeedback.className = 'feedback-banner is-visible is-error';
+        sprintFeedback.textContent = `SKIPPED — Transmission was "${currentTarget}".`;
+        sprintInput.value = '';
+        updateTelemetry();
+        pickNextTarget();
+        sprintInput.focus();
+      });
+
+      sprintForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!isRunning) return;
+
+        const guess = sprintInput.value.trim().toUpperCase();
+        if (!guess) return;
+
+        totalAttempts += 1;
+
+        if (guess === currentTarget) {
+          solvedCount += 1;
+          streak += 1;
+          if (streak > maxStreak) maxStreak = streak;
+          charsDecoded += currentTarget.length;
+
+          const basePoints = currentTarget.length * 60;
+          const streakBonus = Math.min(streak * 15, 120);
+          const audioOnlyBonus = showVisualHints ? 0 : 50;
+          const gained = basePoints + streakBonus + audioOnlyBonus;
+
+          score += gained;
+          transceiver.playSuccessChime();
+
+          sprintFeedback.className = 'feedback-banner is-visible is-success';
+          sprintFeedback.textContent = `LOCKED: "${currentTarget}" (+${gained} PTS)`;
+          sprintInput.value = '';
+          updateTelemetry();
+          pickNextTarget();
+        } else {
+          streak = 0;
+          transceiver.playErrorBuzz();
+          sprintFeedback.className = 'feedback-banner is-visible is-error';
+          sprintFeedback.textContent = `MISMATCH ("${guess}") — Listen again or skip.`;
+          sprintInput.value = '';
+          updateTelemetry();
+        }
+      });
+
+      // Copy Formatted Shareable Dossier Result
+      copyShareBtn.addEventListener('click', async () => {
+        const rankTitle = document.getElementById('cert-rank-title').textContent;
+        const wpmText = document.getElementById('cert-wpm').textContent;
+        const accText = document.getElementById('cert-accuracy').textContent;
+        const rankMorse = transceiver.textToPrettyMorse(rankTitle);
+
+        const shareText = [
+          `• — •   ORDER OF THE SIGNAL // SPRINT LOG   — • —`,
+          `Rank: ${rankTitle} (${rankMorse})`,
+          `Score: ${score} PTS | Speed: ${wpmText} | Accuracy: ${accText}`,
+          `Most hear noise. The Order hears the signal.`
+        ].join('\n');
+
+        try {
+          await navigator.clipboard.writeText(shareText);
+          shareFeedback.className = 'feedback-banner is-visible is-success';
+          shareFeedback.textContent = 'TRANSMISSION COPIED TO CLIPBOARD — Ready to paste and share.';
+        } catch (_) {
+          shareFeedback.className = 'feedback-banner is-visible is-error';
+          shareFeedback.textContent = 'Clipboard blocked by browser. Use "Print / Save Certificate" instead.';
+        }
+      });
+
+      printCertBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      // Initialize saved personal best
+      hudBestEl.textContent = getSavedBest();
+      syncHintToggles();
+    })();
+  </script>
+</body>
+</html>
