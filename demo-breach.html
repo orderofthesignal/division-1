@@ -7,7 +7,6 @@
   <title>Breach the Line — Order of the Signal</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    /* Tactical HUD & Stealth Bar */
     .hud-bar {
       display: flex;
       flex-wrap: wrap;
@@ -57,7 +56,6 @@
       box-shadow: 0 0 10px rgba(255, 77, 79, 0.45);
     }
 
-    /* Sector Map Timeline */
     .sector-track {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -78,21 +76,20 @@
     }
 
     .sector-node.is-active {
-      border-color: var(--accent-amber);
-      color: var(--accent-amber);
-      background: rgba(245, 166, 35, 0.08);
-    }
-
-    .sector-node.is-cleared {
-      border-color: rgba(57, 255, 20, 0.4);
+      border-color: var(--accent-green);
       color: var(--accent-green);
       background: var(--accent-green-dim);
     }
 
-    /* Tactical Briefing & Cipher Pocket Reference */
+    .sector-node.is-cleared {
+      border-color: rgba(57, 255, 20, 0.45);
+      color: var(--accent-green);
+      background: rgba(57, 255, 20, 0.08);
+    }
+
     .briefing-box {
       background: var(--bg-input);
-      border-left: 3px solid var(--accent-amber);
+      border-left: 3px solid var(--accent-green);
       padding: 0.95rem 1.1rem;
       border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
       margin-bottom: 1.2rem;
@@ -135,10 +132,9 @@
     }
 
     .pocket-item strong {
-      color: var(--accent-amber);
+      color: var(--accent-green);
     }
 
-    /* Tactical Choice Cards */
     .tactical-choices {
       display: grid;
       grid-template-columns: 1fr;
@@ -177,7 +173,7 @@
     .choice-code {
       font-family: var(--font-mono);
       font-weight: 700;
-      color: var(--accent-amber);
+      color: var(--accent-green);
       font-size: 0.9rem;
     }
 
@@ -186,7 +182,6 @@
       color: var(--text-primary);
     }
 
-    /* Passkey Input Form (Stage 3) */
     .passkey-form {
       display: flex;
       flex-direction: column;
@@ -203,7 +198,6 @@
       }
     }
 
-    /* Operative Dossier Debrief */
     .dossier-card {
       background: var(--bg-input);
       border: 1px solid var(--border-active);
@@ -235,11 +229,13 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="Order of the Signal Home">
-        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <circle cx="20" cy="20" r="18" stroke="#f5a623" stroke-width="2" />
-          <circle cx="13" cy="20" r="2.75" fill="#f5a623" />
-          <rect x="19" y="17.5" width="11" height="5" rx="2.5" fill="#f5a623" />
-        </svg>
+        <img
+          src="assets/logo.png"
+          alt="Order of the Signal Emblem"
+          class="brand-mark brand-logo-img"
+          width="34"
+          height="34"
+        />
         <span>Order of the Signal</span>
       </a>
 
@@ -260,7 +256,7 @@
         </div>
 
         <div class="mono" style="font-size: 0.78rem; color: var(--text-secondary);">
-          OP: <span style="color: var(--accent-amber);">NIGHTFALL</span>
+          OP: <span style="color: var(--accent-green);">NIGHTFALL</span>
         </div>
       </div>
 
@@ -271,9 +267,7 @@
         <div id="sector-2" class="sector-node">03 // EXTRACTION GATE</div>
       </div>
 
-      <!-- ================================================================
-           ACTIVE MISSION STAGE VIEW
-           ================================================================ -->
+      <!-- ACTIVE MISSION STAGE VIEW -->
       <section id="mission-panel" class="panel" aria-labelledby="stage-title">
         <div class="panel-header">
           <span id="stage-code">SECTOR 01 // INTERCEPT</span>
@@ -287,7 +281,6 @@
 
         <div id="stage-briefing" class="briefing-box"></div>
 
-        <!-- Intercepted Morse Transmission -->
         <div id="stage-morse" class="morse-readout" aria-live="polite"></div>
 
         <div class="intercept-controls">
@@ -299,7 +292,6 @@
           </button>
         </div>
 
-        <!-- Collapsible Field Cipher Reference -->
         <div id="pocket-cipher" class="pocket-cipher-toggle hidden-view">
           <div class="mono" style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 0.4rem;">
             TACTICAL FIELD REFERENCE (A–Z)
@@ -307,10 +299,8 @@
           <div id="pocket-grid" class="pocket-grid"></div>
         </div>
 
-        <!-- Stage 1 & 2: Tactical Action Choices -->
         <div id="choices-container" class="tactical-choices"></div>
 
-        <!-- Stage 3: Extraction Passkey Input -->
         <form id="passkey-form" class="passkey-form hidden-view" autocomplete="off">
           <input
             type="text"
@@ -326,9 +316,7 @@
         <div id="breach-feedback" class="feedback-banner" role="status" aria-live="polite"></div>
       </section>
 
-      <!-- ================================================================
-           MISSION DEBRIEF / COMPROMISED VIEW
-           ================================================================ -->
+      <!-- MISSION DEBRIEF VIEW -->
       <section id="debrief-panel" class="panel hidden-view" aria-labelledby="debrief-title">
         <div class="panel-header">
           <span id="debrief-header-tag">MISSION DEBRIEF // OPERATION NIGHTFALL</span>
@@ -346,7 +334,7 @@
         <div class="dossier-card">
           <div class="dossier-row">
             <span style="color: var(--text-muted);">DESIGNATION</span>
-            <span style="color: var(--accent-amber); font-weight: 700;">FIELD OPERATIVE (TIER II)</span>
+            <span style="color: var(--accent-green); font-weight: 700;">FIELD OPERATIVE (TIER II)</span>
           </div>
           <div class="dossier-row">
             <span style="color: var(--text-muted);">COVER INTEGRITY</span>
@@ -452,7 +440,6 @@
       let stageIndex = 0;
       let stealthCover = 100;
 
-      // DOM elements
       const stealthFillEl = document.getElementById('stealth-fill');
       const stealthValueEl = document.getElementById('stealth-value');
       const missionPanel = document.getElementById('mission-panel');
@@ -475,7 +462,6 @@
 
       const restartMissionBtn = document.getElementById('restart-mission-btn');
 
-      // Populate A-Z Pocket Cipher Sheet
       function buildPocketCipher() {
         pocketGridEl.innerHTML = '';
         Object.keys(MAP)
@@ -638,7 +624,6 @@
         }
       }
 
-      // Event Listeners
       replayInterceptBtn.addEventListener('click', playCurrentSignal);
 
       toggleCipherBtn.addEventListener('click', () => {
@@ -673,7 +658,6 @@
         loadStage(0);
       });
 
-      // Boot
       buildPocketCipher();
       updateStealthHUD();
       loadStage(0);

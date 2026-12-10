@@ -7,7 +7,6 @@
   <title>Signal Sprint — Order of the Signal</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    /* Sprint Telemetry Bar */
     .telemetry-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -67,11 +66,11 @@
     }
 
     .sprint-lamp.is-lit {
-      background: var(--accent-amber);
-      border-color: #fff0cc;
+      background: var(--accent-green);
+      border-color: #d4ffca;
       box-shadow:
-        0 0 18px var(--accent-amber),
-        0 0 42px rgba(245, 166, 35, 0.75);
+        0 0 18px var(--accent-green),
+        0 0 42px rgba(57, 255, 20, 0.75);
     }
 
     .sprint-morse-hint {
@@ -79,13 +78,15 @@
       font-size: clamp(1.2rem, 4vw, 1.65rem);
       font-weight: 700;
       letter-spacing: 0.14em;
-      color: var(--accent-amber);
+      color: var(--accent-green);
+      text-shadow: 0 0 12px rgba(57, 255, 20, 0.25);
       min-height: 2.2rem;
       text-align: center;
     }
 
     .sprint-morse-hint.is-masked {
       color: var(--text-muted);
+      text-shadow: none;
       font-size: 0.88rem;
       letter-spacing: 0.06em;
     }
@@ -117,9 +118,9 @@
     .certificate-card {
       position: relative;
       background:
-        radial-gradient(circle at 100% 0%, rgba(245, 166, 35, 0.12), transparent 55%),
+        radial-gradient(circle at 100% 0%, rgba(57, 255, 20, 0.12), transparent 55%),
         var(--bg-input);
-      border: 1.5px solid var(--accent-amber);
+      border: 1.5px solid var(--accent-green);
       border-radius: var(--radius-md);
       padding: 1.5rem;
       margin: 1.35rem 0;
@@ -145,8 +146,8 @@
       text-transform: uppercase;
       padding: 0.3rem 0.65rem;
       border-radius: 4px;
-      background: rgba(245, 166, 35, 0.16);
-      color: var(--accent-amber);
+      background: var(--accent-green-dim);
+      color: var(--accent-green);
       border: 1px solid var(--border-active);
     }
 
@@ -189,7 +190,7 @@
       margin-top: 1rem;
       font-family: var(--font-mono);
       font-size: 0.75rem;
-      color: var(--accent-amber);
+      color: var(--accent-green);
       letter-spacing: 0.12em;
       text-align: center;
     }
@@ -209,7 +210,7 @@
         color: #eef2f6 !important;
       }
       .certificate-card {
-        border: 2px solid #f5a623 !important;
+        border: 2px solid #39ff14 !important;
         box-shadow: none !important;
       }
     }
@@ -220,11 +221,13 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="Order of the Signal Home">
-        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <circle cx="20" cy="20" r="18" stroke="#f5a623" stroke-width="2" />
-          <circle cx="13" cy="20" r="2.75" fill="#f5a623" />
-          <rect x="19" y="17.5" width="11" height="5" rx="2.5" fill="#f5a623" />
-        </svg>
+        <img
+          src="assets/logo.png"
+          alt="Order of the Signal Emblem"
+          class="brand-mark brand-logo-img"
+          width="34"
+          height="34"
+        />
         <span>Order of the Signal</span>
       </a>
 
@@ -242,7 +245,7 @@
         </div>
         <div class="telemetry-box">
           <div class="telemetry-label">SCORE</div>
-          <div id="hud-score" class="telemetry-val" style="color: var(--accent-amber);">0</div>
+          <div id="hud-score" class="telemetry-val" style="color: var(--accent-green);">0</div>
         </div>
         <div class="telemetry-box">
           <div class="telemetry-label">BEST</div>
@@ -250,9 +253,7 @@
         </div>
       </div>
 
-      <!-- ================================================================
-           1. PRE-SPRINT BRIEFING VIEW
-           ================================================================ -->
+      <!-- 1. PRE-SPRINT BRIEFING VIEW -->
       <section id="sprint-intro" class="panel" aria-labelledby="intro-title">
         <div class="panel-header">
           <span>TRIAL 03 // RANK EVALUATION</span>
@@ -282,13 +283,11 @@
         </button>
       </section>
 
-      <!-- ================================================================
-           2. ACTIVE SPRINT ARENA
-           ================================================================ -->
+      <!-- 2. ACTIVE SPRINT ARENA -->
       <section id="sprint-arena" class="panel hidden-view" aria-live="polite">
         <div class="panel-header">
           <span id="streak-badge">STREAK: 0x</span>
-          <span id="difficulty-badge" class="mono" style="color: var(--accent-amber);">TIER 1 // SINGLE GLYPHS</span>
+          <span id="difficulty-badge" class="mono" style="color: var(--accent-green);">TIER 1 // SINGLE GLYPHS</span>
         </div>
 
         <div class="sprint-beacon-stage">
@@ -325,9 +324,7 @@
         <div id="sprint-feedback" class="feedback-banner" role="status"></div>
       </section>
 
-      <!-- ================================================================
-           3. RESULTS & DIGITAL ORDER CERTIFICATE
-           ================================================================ -->
+      <!-- 3. RESULTS & DIGITAL ORDER CERTIFICATE -->
       <section id="sprint-results" class="panel hidden-view" aria-labelledby="results-title">
         <div class="panel-header">
           <span>TRANSMISSION LOG SEALED</span>
@@ -339,7 +336,6 @@
           Your acoustic response speed and accuracy have been evaluated by Division I.
         </p>
 
-        <!-- Official Digital Certificate Preview Card -->
         <div class="certificate-card" id="certificate-card">
           <div class="cert-top">
             <div>
@@ -350,17 +346,19 @@
               </div>
             </div>
 
-            <svg width="48" height="48" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle cx="20" cy="20" r="18" stroke="#f5a623" stroke-width="2" />
-              <circle cx="13" cy="20" r="2.75" fill="#f5a623" />
-              <rect x="19" y="17.5" width="11" height="5" rx="2.5" fill="#f5a623" />
-            </svg>
+            <img
+              src="assets/logo.png"
+              alt="Order of the Signal Seal"
+              class="cert-emblem brand-logo-img"
+              width="52"
+              height="52"
+            />
           </div>
 
           <div class="cert-stats-grid">
             <div class="cert-stat-item">
               <span>Final Score</span>
-              <strong id="cert-score" style="color: var(--accent-amber);">0</strong>
+              <strong id="cert-score" style="color: var(--accent-green);">0</strong>
             </div>
             <div class="cert-stat-item">
               <span>Est. Speed</span>
@@ -381,7 +379,6 @@
           </div>
         </div>
 
-        <!-- Share & Replay Actions -->
         <div class="hero-actions no-print" style="margin-top: 0;">
           <button type="button" id="copy-share-btn" class="btn btn-primary">
             Copy Shareable Result
@@ -418,7 +415,6 @@
       const { transceiver } = window.MorseEngine;
       const STORAGE_KEY = 'ots_signal_sprint_best_v1';
 
-      // Curated progression pools: starts with unmistakable single letters, scales into crisp callsigns
       const POOL_EASY = ['E', 'T', 'A', 'N', 'I', 'M', 'S', 'O', 'R', 'K'];
       const POOL_MEDIUM = ['AT', 'NO', 'SO', 'IN', 'GO', 'ON', 'UP', 'ART', 'NET', 'AIR'];
       const POOL_HARD = ['CODE', 'WAVE', 'ECHO', 'ZERO', 'NODE', 'VOID', 'LOCK', 'PING'];
@@ -437,7 +433,6 @@
       let currentTarget = '';
       let lastTarget = '';
 
-      // DOM elements
       const hudTimerEl = document.getElementById('hud-timer');
       const hudScoreEl = document.getElementById('hud-score');
       const hudBestEl = document.getElementById('hud-best');
@@ -609,7 +604,6 @@
 
         document.getElementById('new-record-tag').style.display = isNewBest ? 'inline' : 'none';
 
-        // Standard Morse PARIS metric: 5 characters = 1 word over 1 minute
         const estimatedWpm = Math.max(1, Math.round(charsDecoded / 5));
         const accuracy = totalAttempts > 0 ? Math.round((solvedCount / totalAttempts) * 100) : 100;
         const rank = evaluateRank(score);
@@ -625,7 +619,6 @@
         shareFeedback.className = 'feedback-banner';
       }
 
-      // Toggle Hints
       introHintToggle.addEventListener('click', () => {
         showVisualHints = !showVisualHints;
         syncHintToggles();
@@ -692,7 +685,6 @@
         }
       });
 
-      // Copy Formatted Shareable Dossier Result
       copyShareBtn.addEventListener('click', async () => {
         const rankTitle = document.getElementById('cert-rank-title').textContent;
         const wpmText = document.getElementById('cert-wpm').textContent;
@@ -720,7 +712,6 @@
         window.print();
       });
 
-      // Initialize saved personal best
       hudBestEl.textContent = getSavedBest();
       syncHintToggles();
     })();

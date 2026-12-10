@@ -7,7 +7,6 @@
   <title>The Two-Room Initiation — Order of the Signal</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    /* Page-specific styles for Two-Room Initiation */
     .room-nav-bar {
       display: flex;
       align-items: center;
@@ -27,8 +26,8 @@
       letter-spacing: 0.08em;
       padding: 0.4rem 0.75rem;
       border-radius: 999px;
-      background: rgba(245, 166, 35, 0.12);
-      color: var(--accent-amber);
+      background: var(--accent-green-dim);
+      color: var(--accent-green);
       border: 1px solid var(--border-active);
     }
 
@@ -50,12 +49,12 @@
     .door-pip.is-done {
       background: var(--accent-green);
       border-color: var(--accent-green);
-      box-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+      box-shadow: 0 0 8px rgba(57, 255, 20, 0.45);
     }
 
     .door-pip.is-current {
-      background: var(--accent-amber);
-      border-color: var(--accent-amber);
+      background: rgba(57, 255, 20, 0.45);
+      border-color: var(--accent-green);
     }
 
     /* Reference Wall Grid (Room 1) */
@@ -96,8 +95,8 @@
     }
 
     .glyph-card.is-playing {
-      border-color: var(--accent-amber);
-      box-shadow: 0 0 18px var(--accent-amber-glow);
+      border-color: var(--accent-green);
+      box-shadow: 0 0 18px var(--accent-green-glow);
     }
 
     .glyph-letter {
@@ -111,7 +110,7 @@
       font-family: var(--font-mono);
       font-size: 1.15rem;
       font-weight: 700;
-      color: var(--accent-amber);
+      color: var(--accent-green);
       letter-spacing: 0.14em;
     }
 
@@ -135,21 +134,21 @@
       height: 60px;
       border-radius: var(--radius-sm);
       background: var(--bg-input);
-      border: 1px dashed rgba(245, 166, 35, 0.4);
+      border: 1px dashed rgba(57, 255, 20, 0.4);
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: var(--font-mono);
       font-size: 1.4rem;
       font-weight: 800;
-      color: var(--accent-amber);
+      color: var(--accent-green);
       transition: var(--transition);
     }
 
     .slot-box.is-filled {
       border-style: solid;
-      border-color: var(--accent-amber);
-      background: rgba(245, 166, 35, 0.1);
+      border-color: var(--accent-green);
+      background: var(--accent-green-dim);
     }
 
     .lever-grid {
@@ -225,11 +224,13 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand" aria-label="Order of the Signal Home">
-        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <circle cx="20" cy="20" r="18" stroke="#f5a623" stroke-width="2" />
-          <circle cx="13" cy="20" r="2.75" fill="#f5a623" />
-          <rect x="19" y="17.5" width="11" height="5" rx="2.5" fill="#f5a623" />
-        </svg>
+        <img
+          src="assets/logo.png"
+          alt="Order of the Signal Emblem"
+          class="brand-mark brand-logo-img"
+          width="34"
+          height="34"
+        />
         <span>Order of the Signal</span>
       </a>
 
@@ -253,9 +254,7 @@
         </button>
       </div>
 
-      <!-- ================================================================
-           ROOM 2: THE LOCKED CHAMBER (Default Entry View)
-           ================================================================ -->
+      <!-- ROOM 2: THE LOCKED CHAMBER -->
       <section id="view-chamber" class="panel" aria-labelledby="chamber-title">
         <div class="panel-header">
           <span class="room-pill">ROOM 02 // THE LOCKED CHAMBER</span>
@@ -272,7 +271,6 @@
           A heavy iron seal blocks the corridor. Engraved across the lintel is a 3-letter Morse sequence. Step into the Reference Room whenever you need to inspect and hear the archive glyphs.
         </p>
 
-        <!-- Engraved Morse Sequence on the Door -->
         <div id="door-morse-display" class="morse-readout" aria-live="polite">
           • — &nbsp; • — • &nbsp; —
         </div>
@@ -283,10 +281,8 @@
           </button>
         </div>
 
-        <!-- Player's Entered Sequence Slots -->
         <div id="sequence-slots" class="sequence-slots" aria-label="Entered lever sequence"></div>
 
-        <!-- 6 Physical Levers -->
         <div class="mono" style="font-size: 0.76rem; color: var(--text-muted); text-align: center; text-transform: uppercase; letter-spacing: 0.08em;">
           Pull Levers in Sequence
         </div>
@@ -302,9 +298,7 @@
         <div id="chamber-feedback" class="feedback-banner" role="status" aria-live="polite"></div>
       </section>
 
-      <!-- ================================================================
-           ROOM 1: THE ARCHIVE / REFERENCE WALL
-           ================================================================ -->
+      <!-- ROOM 1: THE ARCHIVE / REFERENCE WALL -->
       <section id="view-archive" class="panel hidden-view" aria-labelledby="archive-title">
         <div class="panel-header">
           <span class="room-pill">ROOM 01 // THE ARCHIVE WALL</span>
@@ -330,9 +324,7 @@
         </div>
       </section>
 
-      <!-- ================================================================
-           COMPLETION SCREEN
-           ================================================================ -->
+      <!-- COMPLETION SCREEN -->
       <section id="view-complete" class="panel hidden-view" aria-labelledby="complete-title">
         <div class="panel-header">
           <span>INITIATION COMPLETE // VAULT UNSEALED</span>
@@ -344,7 +336,7 @@
           You no longer hear static.
         </h1>
         <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
-          You decoded <strong>ART</strong>, <strong>STAR</strong>, and <strong>NORTH</strong> by crossing between memory and action—the exact method used by field telegraphers. Ready to put your instincts under pressure?
+          You decoded <strong>ART</strong>, <strong>STAR</strong>, and <strong>ROAST</strong> by crossing between memory and action—the exact method used by field telegraphers. Ready to put your instincts under pressure?
         </p>
 
         <div class="hero-actions" style="margin-top: 0;">
@@ -373,7 +365,6 @@
     (function () {
       const { MAP, transceiver } = window.MorseEngine;
 
-      // Curated 6-letter beginner alphabet
       const ARCHIVE_LETTERS = [
         { char: 'A', cue: 'dit-dah' },
         { char: 'N', cue: 'dah-dit' },
@@ -383,7 +374,6 @@
         { char: 'T', cue: 'dah' }
       ];
 
-      // 3 Escalating Vault Doors
       const DOORS = [
         {
           word: 'ART',
@@ -394,23 +384,15 @@
           story: 'The first seal yields. Door II demands a 4-letter celestial key etched into the brass lockplate.'
         },
         {
-          word: 'NORTH',
-          story: 'Final threshold. Five pulses echo down the stone shaft—decode the bearing to open the inner sanctum.'
+          word: 'ROAST',
+          story: 'Final threshold. Five rapid pulses echo down the stone shaft—decode the 5-letter passkey to unseal the inner sanctum.'
         }
       ];
 
-      // Note: 'H' is used in NORTH, so let's ensure the 6 foundation glyphs cover every letter used!
-      // Replacing NORTH with ROAST (uses R, O, A, S, T — 100% covered by our 6 archive letters A, N, O, R, S, T)
-      DOORS[2] = {
-        word: 'ROAST',
-        story: 'Final threshold. Five rapid pulses echo down the stone shaft—decode the 5-letter passkey to unseal the inner sanctum.'
-      };
-
       let currentDoorIdx = 0;
-      let currentRoom = 'chamber'; // 'chamber' | 'archive' | 'complete'
+      let currentRoom = 'chamber';
       let enteredLetters = [];
 
-      // DOM References
       const viewChamber = document.getElementById('view-chamber');
       const viewArchive = document.getElementById('view-archive');
       const viewComplete = document.getElementById('view-complete');
@@ -540,7 +522,6 @@
         const targetWord = DOORS[currentDoorIdx].word;
         if (enteredLetters.length >= targetWord.length) return;
 
-        // Play the single letter's acoustic pulse so the player reinforces sound-to-letter mapping
         transceiver.transmit(letter, { unitMs: 75, lampEl: chamberLamp });
 
         enteredLetters.push(letter);
@@ -577,7 +558,6 @@
         }
       }
 
-      // Event Bindings
       toggleRoomBtn.addEventListener('click', () => {
         switchRoom(currentRoom === 'chamber' ? 'archive' : 'chamber');
       });
@@ -611,7 +591,6 @@
         switchRoom('chamber');
       });
 
-      // Initialize
       renderArchiveWall();
       renderLevers();
       loadDoor(0);
