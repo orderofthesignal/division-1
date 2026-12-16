@@ -153,32 +153,18 @@
       </div>
     </section>
 
-    <!-- 4. Join the Order (Waitlist / Dispatch Box) -->
+    <!-- 4. Join the Order (Standby Status — Option 1) -->
     <section id="dispatch" class="section">
       <div class="container">
         <div class="panel">
           <div class="panel-header">
             <span>ENCRYPTED DISPATCH // LISTSERV</span>
-            <span class="mono">CLEARANCE: LEVEL 1</span>
+            <span class="mono" style="color: var(--accent-green);">CHANNEL: STANDBY</span>
           </div>
-          <h2>Get classified transmissions &amp; early mission drops</h2>
+          <h2>Division II &amp; Field Dispatches</h2>
           <p style="color: var(--text-secondary);">
-            Division II (Acoustic &amp; Field Ciphers) is currently in closed testing. Leave an address to receive weekly micro-puzzles and new chapter alerts. Zero spam.
+            Direct frequency subscriptions are currently closed while Division I field trials are active. Follow our public channels below for new mission drops and cipher releases.
           </p>
-
-          <form id="dispatch-form" class="dispatch-form">
-            <input
-              type="email"
-              id="dispatch-email"
-              class="terminal-input"
-              placeholder="initiate@domain.com"
-              required
-              aria-label="Email address for classified transmissions"
-            />
-            <button type="submit" class="btn btn-primary">Request Clearance</button>
-          </form>
-
-          <div id="dispatch-feedback" class="feedback-banner" role="status" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -241,24 +227,9 @@
             'INTERCEPT MISMATCH. Match each dot-dash group against the 6-letter key above and try again.';
         }
       });
-
-      // Waitlist placeholder handler
-      const dispatchForm = document.getElementById('dispatch-form');
-      const dispatchEmail = document.getElementById('dispatch-email');
-      const dispatchFeedback = document.getElementById('dispatch-feedback');
-
-      dispatchForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = dispatchEmail.value.trim();
-        if (!email) return;
-
-        dispatchFeedback.className = 'feedback-banner is-visible is-success';
-        dispatchFeedback.textContent =
-          `FREQUENCY LOCKED: ${email} added to the Order dispatch roster. Watch your inbox for Transmission #01.`;
-        dispatchEmail.value = '';
-      });
     })();
   </script>
+
   <script data-goatcounter="https://orderofthesignal.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </body>
