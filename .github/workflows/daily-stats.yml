@@ -4,7 +4,7 @@ on:
   schedule:
     # 07:00 UTC = 08:00 Uhr MEZ (Winter) | 17:00 UTC = 18:00 Uhr MEZ (Winter)
     - cron: '0 7,17 * * *'
-  workflow_dispatch: # Erlaubt dir einen manuellen Test-Start im Tab "Actions"
+  workflow_dispatch:
 
 jobs:
   send-report:
@@ -27,10 +27,14 @@ jobs:
           tg_token = os.environ["TG_TOKEN"]
           tg_chat_id = os.environ["TG_CHAT_ID"]
 
-          # Aktuelles Datum in deutscher Zeit (CET/CEST)
+          # Aktuelles Datum in deutscher Zeit (MEZ)
           de_now = datetime.now(timezone.utc) + timedelta(hours=1)
           today_str = de_now.strftime("%Y-%m-%d")
           time_str = de_now.strftime("%H:%M")
+
+          # GoatCounter API verlangt exakte ISO-Zeitstempel (RFC3339)
+          start_iso = urllib.parse.quote(f"{today_str}T00:00:00Z")
+          end_iso = urllib.parse.quote(f"{today_str}T23:59:59Z")
 
           headers = {
               "Authorization": f"Bearer {goat_token}",
@@ -44,8 +48,7 @@ jobs:
                   return json.loads(resp.read().decode("utf-8"))
 
           try:
-              # Heutige Aufrufe pro Seite abrufen
-              hits_url = f"https://{site}.goatcounter.com/api/v0/stats/hits?start={today_str}&end={today_str}"
+              hits_url = f"https://{site}.goatcounter.com/api/v0/stats/hits?start={start_iso}&end={end_iso}"
               data = fetch_json(hits_url)
               hits = data.get("hits", [])
 
@@ -75,7 +78,6 @@ jobs:
                   f"Abruf von GoatCounter fehlgeschlagen:\n<code>{e}</code>"
               )
 
-          # Nachricht an Telegram senden
           tg_url = f"https://api.telegram.org/bot{tg_token}/sendMessage"
           payload = urllib.parse.urlencode({
               "chat_id": tg_chat_id,
